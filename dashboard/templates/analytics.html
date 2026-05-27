@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Analytics — Dropship Auto{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h4 class="mb-0 fw-bold">Analytics</h4>
+  <p class="text-muted mb-0 small">Métricas de performance do negócio</p>
+</div>
+
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+  {% set kpis = [
+    ('Receita Total', overview.all_time.revenue, '💵', '#388bfd'),
+    ('Lucro Total', overview.all_time.profit, '💰', '#3fb950'),
+    ('Pedidos Total', overview.all_time.orders, '🛒', '#d29922'),
+    ('Margem Média', overview.all_time.margin, '📊', '#bc8cff'),
+  ] %}
+  {% for label, value, icon, color in kpis %}
+  <div class="col-md-3">
+    <div class="card p-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="kpi-icon" style="background:{{ color }}22;font-size:20px">{{ icon }}</div>
+        <div>
+          <div class="text-muted small">{{ label }}</div>
+          <div class="fs-5 fw-bold">
+            {% if label in ['Receita Total', 'Lucro Total'] %}
+              {{ value | brl }}
+            {% elif label == 'Margem Média' %}
+              {{ value }}%
+            {% else %}
+              {{ value }}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Revenue chart (30d) -->
+<div class="card p-3 mb-4">
+  <h6 class="mb-3 text-muted">Receita, Custo e Lucro — últimos 30 dias</h6>
+  <canvas id="mainChart" height="60"></canvas>
+</div>
+
+<div class="row g-3">
+  <!-- Top produtos -->
+  <div class="col-md-7">
+    <div class="card p-3">
+      <h6 class="mb-3 text-muted">Top 10 Produtos por Receita</h6>
+      {% if top_products %}
+      <canvas id="productsChart" height="120"></canvas>
+      {% else %}
+      <div class="text-center text-muted py-4">Sem dados ainda</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Funil de pedidos -->
+  <div class="col-md-5">
+    <div class="card p-3">
+      <h6 class="mb-3 text-muted">Funil de Pedidos</h6>
+      <canvas id="funnelChart" height="200"></canvas>
+      <div class="mt-3">
+        {% for key, val in orders_funnel.items() if val > 0 %}
+        <div class="d-flex justify-content-between py-1 border-bottom border-secondary">
+          <span class="small text-muted">{{ key | title }}</span>
+          <span class="small fw-semibold">{{ val }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const series = {{ daily_series | safe }};
+const funnel = {{ orders_funnel | safe }};
+const topProds = {{ top_products | tojson }};
+
+// Main chart
+new Chart(document.getElementById('mainChart'), {
+  type: 'line',
+  data: {
+    labels: series.map(d => d.date.slice(5)),
+    datasets: [
+      { label: 'Receita', data: series.map(d => d.revenue), borderColor: '#388bfd', backgroundColor: '#388bfd22', fill: true, tension: 0.3 },
+      { label: 'Lucro', data: series.map(d => d.profit), borderColor: '#3fb950', backgroundColor: '#3fb95022', fill: true, tension: 0.3 },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#8b949e' } } },
+    scales: {
+      x: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } },
+      y: { ticks: { color: '#8b949e', callback: v => 'R$' + v }, grid: { color: '#21262d' } }
+    }
+  }
+});
+
+// Products chart
+if (topProds.length > 0) {
+  new Chart(document.getElementById('productsChart'), {
+    type: 'bar',
+    data: {
+      labels: topProds.map(p => p.title.substring(0, 25) + '...'),
+      datasets: [
+        { label: 'Receita', data: topProds.map(p => p.revenue), backgroundColor: '#388bfd88' },
+        { label: 'Lucro', data: topProds.map(p => p.profit), backgroundColor: '#3fb95088' },
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: { legend: { labels: { color: '#8b949e' } } },
+      scales: {
+        x: { ticks: { color: '#8b949e', callback: v => 'R$' + v }, grid: { color: '#21262d' } },
+        y: { ticks: { color: '#8b949e', font: { size: 10 } }, grid: { color: '#21262d' } }
+      }
+    }
+  });
+}
+
+// Funnel donut
+const fKeys = Object.keys(funnel).filter(k => funnel[k] > 0);
+new Chart(document.getElementById('funnelChart'), {
+  type: 'doughnut',
+  data: {
+    labels: fKeys,
+    datasets: [{ data: fKeys.map(k => funnel[k]), backgroundColor: ['#d29922','#388bfd','#58a6ff','#3fb950','#238636','#f85149','#8b949e'] }]
+  },
+  options: { cutout: '60%', plugins: { legend: { labels: { color: '#8b949e', boxWidth: 12 } } } }
+});
+</script>
+{% endblock %}

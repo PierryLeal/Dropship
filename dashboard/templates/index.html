@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Dropship Auto{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="mb-0 fw-bold">Dashboard</h4>
+    <p class="text-muted mb-0 small">Visão geral do negócio</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-sm btn-outline-secondary" onclick="runTask('/api/sync-products', 'Sincronizando produtos...')">
+      <i class="bi bi-arrow-repeat me-1"></i>Sync Produtos
+    </button>
+    <button class="btn btn-sm btn-outline-secondary" onclick="runTask('/api/process-orders', 'Processando pedidos...')">
+      <i class="bi bi-arrow-repeat me-1"></i>Processar Pedidos
+    </button>
+    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#importModal">
+      <i class="bi bi-plus-lg me-1"></i>Importar Produtos
+    </button>
+  </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card kpi-card p-3">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted small">Receita Hoje</div>
+          <div class="fs-4 fw-bold">{{ overview.today.revenue | brl }}</div>
+          <div class="small text-muted">{{ overview.today.orders }} pedidos</div>
+        </div>
+        <div class="kpi-icon" style="background:#388bfd22;color:#388bfd">💵</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card kpi-card p-3">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted small">Lucro Hoje</div>
+          <div class="fs-4 fw-bold {% if overview.today.profit >= 0 %}profit-positive{% else %}profit-negative{% endif %}">
+            {{ overview.today.profit | brl }}
+          </div>
+          <div class="small text-muted">Este mês: {{ overview.month.profit | brl }}</div>
+        </div>
+        <div class="kpi-icon" style="background:#3fb95022;color:#3fb950">📈</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card kpi-card p-3">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted small">Margem do Mês</div>
+          <div class="fs-4 fw-bold">{{ overview.month.margin }}%</div>
+          <div class="small text-muted">{{ overview.month.orders }} pedidos</div>
+        </div>
+        <div class="kpi-icon" style="background:#d2992222;color:#d29922">📊</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card kpi-card p-3">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted small">Produtos Ativos</div>
+          <div class="fs-4 fw-bold">{{ overview.active_products }}</div>
+          <div class="small text-muted">Total geral: {{ overview.all_time.orders }} pedidos</div>
+        </div>
+        <div class="kpi-icon" style="background:#bc8cff22;color:#bc8cff">📦</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts row -->
+<div class="row g-3 mb-4">
+  <div class="col-md-8">
+    <div class="card p-3">
+      <h6 class="mb-3 text-muted">Receita e Lucro — últimos 14 dias</h6>
+      <canvas id="revenueChart" height="80"></canvas>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h6 class="mb-3 text-muted">Status dos Pedidos</h6>
+      <canvas id="funnelChart" height="180"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Top products + Recent orders -->
+<div class="row g-3">
+  <div class="col-md-7">
+    <div class="card p-3">
+      <h6 class="mb-3 text-muted">Top Produtos</h6>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Produto</th><th>Pedidos</th><th>Receita</th><th>Margem</th></tr></thead>
+        <tbody>
+          {% for p in top_products %}
+          <tr>
+            <td class="text-truncate" style="max-width:200px">{{ p.title }}</td>
+            <td>{{ p.orders_count }}</td>
+            <td>{{ p.revenue | brl }}</td>
+            <td>
+              <span class="{% if p.margin >= 30 %}profit-positive{% else %}profit-negative{% endif %}">
+                {{ p.margin }}%
+              </span>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-center text-muted py-3">Nenhum produto com vendas ainda</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0 text-muted">Pedidos Recentes</h6>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-warning dropdown-toggle" data-bs-toggle="dropdown">
+            Demo Pedido
+          </button>
+          <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" style="border-color:#30363d">
+            <li><a class="dropdown-item" href="#" onclick="createDemoOrder('tiktok')">TikTok Shop</a></li>
+            <li><a class="dropdown-item" href="#" onclick="createDemoOrder('shopify')">Shopify</a></li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        {% for order in recent_orders %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary">
+          <div>
+            <div class="small fw-semibold">#{{ order.platform_order_id[:12] }}</div>
+            <div class="text-muted" style="font-size:11px">{{ order.customer_name or 'Cliente' }}</div>
+          </div>
+          <div class="text-end">
+            <div class="small profit-positive">+{{ order.profit | brl }}</div>
+            <span class="badge badge-status-{{ order.status }} small">{{ order.status }}</span>
+          </div>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-3">Nenhum pedido ainda</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal fade" id="importModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="background:#161b22;border-color:#30363d">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title">Importar Produtos do AliExpress</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="importForm">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small text-muted">Palavras-chave (separadas por vírgula)</label>
+            <input type="text" class="form-control" name="keywords" id="importKeywords"
+              value="bluetooth earphone,smartwatch,phone case"
+              style="background:#0d1117;border-color:#30363d;color:#e6edf3">
+            <div class="form-text">Ex: bluetooth earphone, smartwatch, usb gadgets</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Máx. por palavra-chave</label>
+            <input type="number" class="form-control" name="max_per_keyword" id="importMax" value="3" min="1" max="10"
+              style="background:#0d1117;border-color:#30363d;color:#e6edf3">
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-cloud-download me-1"></i>Importar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+  <div id="toast" class="toast" role="alert">
+    <div class="toast-body" id="toastMsg">✅ Operação concluída</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const dailySeries = {{ daily_series | safe }};
+const funnelData = {{ orders_funnel | safe }};
+
+// Revenue chart
+const ctx = document.getElementById('revenueChart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: dailySeries.map(d => d.date.slice(5)),
+    datasets: [
+      { label: 'Receita', data: dailySeries.map(d => d.revenue), backgroundColor: '#388bfd44', borderColor: '#388bfd', borderWidth: 2, type: 'line', fill: true, tension: 0.3 },
+      { label: 'Lucro', data: dailySeries.map(d => d.profit), backgroundColor: '#3fb950', borderRadius: 4 },
+    ]
+  },
+  options: { responsive: true, plugins: { legend: { labels: { color: '#8b949e' } } }, scales: { x: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } }, y: { ticks: { color: '#8b949e', callback: v => 'R$' + v }, grid: { color: '#21262d' } } } }
+});
+
+// Funnel chart
+const ctx2 = document.getElementById('funnelChart').getContext('2d');
+const fKeys = Object.keys(funnelData).filter(k => funnelData[k] > 0);
+new Chart(ctx2, {
+  type: 'doughnut',
+  data: {
+    labels: fKeys,
+    datasets: [{ data: fKeys.map(k => funnelData[k]), backgroundColor: ['#d29922','#388bfd','#3fb950','#238636','#f85149','#8b949e'] }]
+  },
+  options: { plugins: { legend: { labels: { color: '#8b949e', boxWidth: 12 } } } }
+});
+
+function showToast(msg, ok = true) {
+  const el = document.getElementById('toastMsg');
+  el.textContent = (ok ? '✅ ' : '❌ ') + msg;
+  el.parentElement.style.background = ok ? '#238636' : '#da3633';
+  bootstrap.Toast.getOrCreateInstance(document.getElementById('toast')).show();
+}
+
+async function runTask(url, msg) {
+  showToast(msg);
+  try {
+    const r = await fetch(url, { method: 'POST' });
+    const d = await r.json();
+    showToast(d.message || 'Concluído!');
+    setTimeout(() => location.reload(), 1500);
+  } catch(e) { showToast('Erro: ' + e.message, false); }
+}
+
+async function createDemoOrder(platform = 'tiktok') {
+  showToast('Criando pedido demo no ' + platform + '...');
+  try {
+    const fd = new FormData();
+    fd.append('platform', platform);
+    const r = await fetch('/api/demo-order', { method: 'POST', body: fd });
+    const d = await r.json();
+    showToast(d.message || 'Pedido demo criado: ' + d.order_id);
+    setTimeout(() => location.reload(), 2000);
+  } catch(e) { showToast('Erro: ' + e.message, false); }
+}
+
+document.getElementById('importForm').onsubmit = async function(e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  bootstrap.Modal.getInstance(document.getElementById('importModal')).hide();
+  showToast('Importando produtos...');
+  try {
+    const r = await fetch('/api/import', { method: 'POST', body: fd });
+    const d = await r.json();
+    showToast(d.message || 'Importação concluída!');
+    setTimeout(() => location.reload(), 2000);
+  } catch(e) { showToast('Erro: ' + e.message, false); }
+};
+</script>
+{% endblock %}

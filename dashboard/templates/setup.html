@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% block title %}Configurar — Dropship Auto{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h4 class="mb-0 fw-bold">Configuracao e Fluxo de Dinheiro</h4>
+  <p class="text-muted mb-0 small">Entenda como funciona e o que configurar</p>
+</div>
+
+<!-- Fluxo de dinheiro -->
+<div class="card p-4 mb-4" style="border-color:#388bfd44">
+  <h5 class="mb-3" style="color:#58a6ff">Como o dinheiro funciona</h5>
+  <div class="row g-0 align-items-center text-center">
+    <div class="col">
+      <div class="p-3" style="background:#21262d;border-radius:12px">
+        <div style="font-size:32px">👤</div>
+        <div class="fw-semibold mt-1">Cliente</div>
+        <div class="small text-muted">Vê seu produto no<br>TikTok Shop / Shopify</div>
+      </div>
+    </div>
+    <div class="col-auto px-2" style="color:#3fb950;font-size:20px">→</div>
+    <div class="col">
+      <div class="p-3" style="background:#3fb95022;border-radius:12px;border:1px solid #3fb95066">
+        <div style="font-size:32px">💳</div>
+        <div class="fw-semibold mt-1" style="color:#3fb950">Paga R$ 150</div>
+        <div class="small text-muted">Dinheiro vai para<br><b>sua conta bancaria</b></div>
+      </div>
+    </div>
+    <div class="col-auto px-2" style="color:#388bfd;font-size:20px">→</div>
+    <div class="col">
+      <div class="p-3" style="background:#21262d;border-radius:12px">
+        <div style="font-size:32px">🤖</div>
+        <div class="fw-semibold mt-1">Sistema</div>
+        <div class="small text-muted">Automaticamente pede<br>no AliExpress por R$ 50</div>
+      </div>
+    </div>
+    <div class="col-auto px-2" style="color:#388bfd;font-size:20px">→</div>
+    <div class="col">
+      <div class="p-3" style="background:#21262d;border-radius:12px">
+        <div style="font-size:32px">📦</div>
+        <div class="fw-semibold mt-1">AliExpress</div>
+        <div class="small text-muted">Envia direto<br>para o cliente</div>
+      </div>
+    </div>
+    <div class="col-auto px-2" style="color:#3fb950;font-size:20px">→</div>
+    <div class="col">
+      <div class="p-3" style="background:#3fb95022;border-radius:12px;border:1px dashed #3fb950">
+        <div style="font-size:32px">💰</div>
+        <div class="fw-semibold mt-1" style="color:#3fb950">R$ 92 lucro</div>
+        <div class="small text-muted">150 - 50 produto<br>- 5 frete - 3 taxas</div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-3 p-3" style="background:#0d1117;border-radius:8px;border-left:3px solid #3fb950">
+    <div class="small text-muted">
+      <b style="color:#e6edf3">Voce nunca toca no produto.</b>
+      O AliExpress envia direto para o cliente com sua marca/embalagem.
+      Voce so gerencia o sistema e acompanha os lucros por aqui.
+    </div>
+  </div>
+</div>
+
+<!-- Calculo de margem -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h6 class="mb-3 text-muted">Exemplo de calculo de lucro</h6>
+      <table class="table table-sm mb-0">
+        <tbody>
+          <tr><td class="text-muted">Preco de venda</td><td class="text-end fw-semibold">R$ 149,90</td></tr>
+          <tr><td class="text-muted">(-) Custo produto (USD)</td><td class="text-end text-danger">- R$ 42,50</td></tr>
+          <tr><td class="text-muted">(-) Frete AliExpress</td><td class="text-end text-danger">- R$ 6,00</td></tr>
+          <tr><td class="text-muted">(-) Taxa plataforma (~2%)</td><td class="text-end text-danger">- R$ 3,00</td></tr>
+          <tr><td class="text-muted">(-) Taxa pagamento (~2%)</td><td class="text-end text-danger">- R$ 3,00</td></tr>
+          <tr style="border-top:1px solid #388bfd">
+            <td class="fw-bold" style="color:#3fb950">= Lucro liquido</td>
+            <td class="text-end fw-bold" style="color:#3fb950">R$ 95,40</td>
+          </tr>
+          <tr><td class="text-muted small">Margem bruta</td><td class="text-end small" style="color:#3fb950">63%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h6 class="mb-3 text-muted">Configuracao de markup atual</h6>
+      <div class="mb-2 d-flex justify-content-between">
+        <span class="text-muted">Markup padrao</span>
+        <span class="fw-semibold">{{ settings.default_markup }}x</span>
+      </div>
+      <div class="mb-2 d-flex justify-content-between">
+        <span class="text-muted">Margem minima</span>
+        <span class="fw-semibold">{{ (settings.min_profit_margin * 100) | int }}%</span>
+      </div>
+      <div class="mb-2 d-flex justify-content-between">
+        <span class="text-muted">USD -> BRL atual</span>
+        <span class="fw-semibold">R$ {{ settings.usd_to_brl }}</span>
+      </div>
+      <div class="mt-3 small text-muted">
+        Edite o arquivo <code>.env</code> para ajustar.<br>
+        Markup 2.5x = produto R$50 vira R$125 + arredondamento psicologico.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Status das plataformas -->
+<h5 class="mb-3">Status das Plataformas</h5>
+<div class="row g-3 mb-4">
+
+  <!-- TikTok Shop -->
+  <div class="col-md-6">
+    <div class="card p-4" style="border-color:{% if settings.tiktok_configured %}#3fb950{% else %}#ee1454{% endif %}44">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div style="font-size:32px">🎵</div>
+        <div>
+          <div class="fw-semibold fs-5">TikTok Shop</div>
+          {% if settings.tiktok_configured %}
+            <span class="badge" style="background:#3fb950">Configurado</span>
+          {% else %}
+            <span class="badge" style="background:#ee1454">Nao configurado — DEMO</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="small text-muted mb-3">
+        <b style="color:#e6edf3">Por que usar:</b> Trafego organico gratis via videos TikTok.
+        Um video viral pode gerar centenas de vendas sem gastar em anuncio.
+        Melhor para gadgets, beleza e acessorios.
+      </div>
+      <div class="small">
+        <div class="mb-1"><b>Como obter credenciais:</b></div>
+        <ol class="text-muted mb-2">
+          <li>Acesse <code>partner.tiktokshop.com</code></li>
+          <li>Crie uma conta de parceiro</li>
+          <li>Crie um app em "Meu Apps"</li>
+          <li>Conecte sua loja do TikTok Shop</li>
+          <li>Copie APP_KEY, APP_SECRET e ACCESS_TOKEN para o .env</li>
+        </ol>
+      </div>
+      <div class="p-2 mt-1" style="background:#0d1117;border-radius:6px;font-family:monospace;font-size:11px;color:#8b949e">
+        TIKTOK_APP_KEY=<span style="color:#388bfd">seu_app_key</span><br>
+        TIKTOK_APP_SECRET=<span style="color:#388bfd">seu_secret</span><br>
+        TIKTOK_ACCESS_TOKEN=<span style="color:#388bfd">seu_token</span><br>
+        TIKTOK_SHOP_ID=<span style="color:#388bfd">seu_shop_id</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shopify -->
+  <div class="col-md-6">
+    <div class="card p-4" style="border-color:{% if settings.shopify_configured %}#3fb950{% else %}#d29922{% endif %}44">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div style="font-size:32px">🛍️</div>
+        <div>
+          <div class="fw-semibold fs-5">Shopify</div>
+          {% if settings.shopify_configured %}
+            <span class="badge" style="background:#3fb950">Configurado</span>
+          {% else %}
+            <span class="badge" style="background:#d29922">Nao configurado — DEMO</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="small text-muted mb-3">
+        <b style="color:#e6edf3">Por que usar:</b> Loja propria com dominio customizado.
+        Melhor para Google Ads, SEO e clientes recorrentes.
+        Complementa o TikTok Shop — cliente vê no TikTok, compra na sua loja.
+      </div>
+      <div class="small">
+        <div class="mb-1"><b>Como obter credenciais:</b></div>
+        <ol class="text-muted mb-2">
+          <li>Crie loja em <code>shopify.com</code> (plano Basico $29/mes)</li>
+          <li>Configuracoes > Apps e canais > Desenvolver apps</li>
+          <li>Criar app > Configurar escopos de API</li>
+          <li>Copie ACCESS_TOKEN para o .env</li>
+        </ol>
+      </div>
+      <div class="p-2 mt-1" style="background:#0d1117;border-radius:6px;font-family:monospace;font-size:11px;color:#8b949e">
+        SHOPIFY_SHOP_URL=<span style="color:#388bfd">sua-loja.myshopify.com</span><br>
+        SHOPIFY_ACCESS_TOKEN=<span style="color:#388bfd">seu_token</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- AliExpress -->
+  <div class="col-md-6">
+    <div class="card p-4" style="border-color:{% if settings.aliexpress_configured %}#3fb950{% else %}#d29922{% endif %}44">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div style="font-size:32px">🏭</div>
+        <div>
+          <div class="fw-semibold fs-5">AliExpress (Fornecedor)</div>
+          {% if settings.aliexpress_configured %}
+            <span class="badge" style="background:#3fb950">Configurado</span>
+          {% else %}
+            <span class="badge" style="background:#d29922">DEMO (dados ficticios)</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="small text-muted mb-3">
+        API Affiliate gratuita para busca de produtos.
+        DSers para encaminhamento automatico de pedidos.
+      </div>
+      <div class="p-2" style="background:#0d1117;border-radius:6px;font-family:monospace;font-size:11px;color:#8b949e">
+        ALIEXPRESS_APP_KEY=<span style="color:#388bfd">portals.aliexpress.com</span><br>
+        DSERS_API_TOKEN=<span style="color:#388bfd">dsers.com (gratis ate 3k pedidos/mes)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Telegram -->
+  <div class="col-md-6">
+    <div class="card p-4" style="border-color:{% if settings.telegram_configured %}#3fb950{% else %}#8b949e{% endif %}44">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div style="font-size:32px">💬</div>
+        <div>
+          <div class="fw-semibold fs-5">Telegram (Notificacoes)</div>
+          {% if settings.telegram_configured %}
+            <span class="badge" style="background:#3fb950">Configurado</span>
+          {% else %}
+            <span class="badge" style="background:#8b949e">Desabilitado</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="small text-muted mb-3">
+        Receba alertas de novos pedidos, lucro do dia e erros direto no seu celular. 100% gratuito.
+      </div>
+      <div class="p-2" style="background:#0d1117;border-radius:6px;font-family:monospace;font-size:11px;color:#8b949e">
+        1. t.me/BotFather -> /newbot<br>
+        2. Copie o TOKEN<br>
+        3. t.me/userinfobot -> copie seu chat_id<br>
+        TELEGRAM_BOT_TOKEN=<span style="color:#388bfd">token</span><br>
+        TELEGRAM_CHAT_ID=<span style="color:#388bfd">chat_id</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Estrategia TikTok -->
+<div class="card p-4" style="border-color:#ee145444">
+  <h5 class="mb-3" style="color:#ee1454">Estrategia TikTok Shop (Como gerar vendas)</h5>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="p-3" style="background:#21262d;border-radius:10px">
+        <div class="fw-semibold mb-2">Opcao 1 — Organico (gratis)</div>
+        <div class="small text-muted">
+          Crie videos curtos mostrando o produto em uso.<br><br>
+          Nao precisa aparecer — pode ser so o produto sendo testado.<br><br>
+          Formatos que funcionam: "unboxing", "antes e depois", "testei por 30 dias".
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="p-3" style="background:#21262d;border-radius:10px">
+        <div class="fw-semibold mb-2">Opcao 2 — Afiliados TikTok</div>
+        <div class="small text-muted">
+          Ative o programa de afiliados no TikTok Seller Center.<br><br>
+          Criadores promovem seu produto em troca de 5-15% de comissao.<br><br>
+          Voce so paga quando vende. Escala sem custo fixo.
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="p-3" style="background:#21262d;border-radius:10px">
+        <div class="fw-semibold mb-2">Opcao 3 — TikTok Ads</div>
+        <div class="small text-muted">
+          Anuncios pagos via TikTok Ads Manager.<br><br>
+          Comece com R$ 50/dia para testar.<br><br>
+          Use videos de produto simples — fundo branco com produto funcionando converte bem.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-3 p-3 small" style="background:#ee145411;border-radius:8px;border-left:3px solid #ee1454">
+    <b style="color:#ee1454">Nichos quentes no TikTok Shop Brasil (2025):</b>
+    <span class="text-muted"> Gadgets USB, iluminacao LED, organizadores, acessorios para celular,
+    produtos pet, skincare coreana, fitness em casa, produtos para cozinha.</span>
+  </div>
+</div>
+{% endblock %}

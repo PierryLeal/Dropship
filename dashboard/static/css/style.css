@@ -1,0 +1,11 @@
+/* Estilos customizados adicionais */
+.page-link { color: #8b949e; }
+.page-item.active .page-link { background-color: #388bfd; border-color: #388bfd; }
+.form-control:focus { border-color: #388bfd; box-shadow: 0 0 0 3px #388bfd33; background: #0d1117; color: #e6edf3; }
+.form-select:focus { border-color: #388bfd; box-shadow: 0 0 0 3px #388bfd33; }
+.btn-outline-secondary { color: #8b949e; border-color: #30363d; }
+.btn-outline-secondary:hover { background: #21262d; color: #e6edf3; border-color: #8b949e; }
+.btn-outline-danger { color: #f85149; border-color: #da3633; }
+.btn-outline-danger:hover { background: #da3633; color: #fff; }
+.modal-content { background: #161b22 !important; }
+.toast { min-width: 280px; border-radius: 8px; border: none; }

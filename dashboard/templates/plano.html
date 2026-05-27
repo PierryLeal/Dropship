@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Plano Semanal — Dropship{% endblock %}
+
+{% block extra_head %}
+<style>
+  .plano-body h1 { font-size: 1.6rem; font-weight: 700; color: #58a6ff; margin-bottom: 0.25rem; }
+  .plano-body h2 { font-size: 1.15rem; font-weight: 600; color: #e6edf3; margin-top: 2rem; margin-bottom: 0.75rem; border-bottom: 1px solid #30363d; padding-bottom: 0.4rem; }
+  .plano-body h3 { font-size: 1rem; font-weight: 600; color: #79c0ff; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+  .plano-body p  { color: #c9d1d9; line-height: 1.7; }
+  .plano-body blockquote { border-left: 3px solid #58a6ff; padding-left: 1rem; color: #8b949e; margin: 1rem 0; }
+  .plano-body table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  .plano-body table th { background: #21262d; color: #8b949e; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.5px; padding: 10px 14px; text-align: left; border-bottom: 1px solid #30363d; }
+  .plano-body table td { padding: 10px 14px; border-bottom: 1px solid #21262d; color: #c9d1d9; vertical-align: top; }
+  .plano-body table tr:hover td { background: #161b22; }
+  .plano-body ul, .plano-body ol { color: #c9d1d9; padding-left: 1.4rem; line-height: 1.9; }
+  .plano-body li { margin-bottom: 0.15rem; }
+  .plano-body code { background: #21262d; color: #79c0ff; padding: 2px 7px; border-radius: 4px; font-size: 0.85em; font-family: 'Courier New', monospace; }
+  .plano-body pre { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 1rem 1.25rem; overflow-x: auto; margin: 1rem 0; }
+  .plano-body pre code { background: transparent; padding: 0; color: #e6edf3; }
+  .plano-body hr { border-color: #30363d; margin: 2rem 0; }
+  /* Checkboxes from markdown [ ] */
+  .plano-body li input[type=checkbox] { margin-right: 6px; accent-color: #3fb950; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="mb-0 fw-bold">Plano Semanal</h4>
+    <p class="text-muted mb-0" style="font-size:13px">Checklist de operação e tutorial de populamento da loja</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="https://www.mercadolivre.com.br/vendas/produtos" target="_blank" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-box-arrow-up-right me-1"></i>Meus Anúncios ML
+    </a>
+    <a href="https://app.dropi.com.br/marketplace/importar" target="_blank" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-box-arrow-up-right me-1"></i>Catálogo Dropi
+    </a>
+  </div>
+</div>
+
+<div class="card p-4">
+  <div class="plano-body">
+    {{ content | safe }}
+  </div>
+</div>
+{% endblock %}

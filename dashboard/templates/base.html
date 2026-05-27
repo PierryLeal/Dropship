@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Dropship Automation{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.ico">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    body {
+      background: #0d1117;
+      color: #e6edf3;
+    }
+
+    .sidebar {
+      width: 240px;
+      min-height: 100vh;
+      background: #161b22;
+      border-right: 1px solid #30363d;
+    }
+
+    .sidebar .nav-link {
+      color: #8b949e;
+      border-radius: 8px;
+      margin: 2px 8px;
+      padding: 10px 16px;
+    }
+
+    .sidebar .nav-link:hover,
+    .sidebar .nav-link.active {
+      background: #21262d;
+      color: #58a6ff;
+    }
+
+    .sidebar .nav-link .bi {
+      width: 20px;
+    }
+
+    .main-content {
+      flex: 1;
+      min-height: 100vh;
+      background: #0d1117;
+    }
+
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+    }
+
+    .kpi-card {
+      border-radius: 12px;
+      transition: transform 0.15s;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .badge-status-pending {
+      background: #d29922;
+    }
+
+    .badge-status-forwarded {
+      background: #388bfd;
+    }
+
+    .badge-status-shipped {
+      background: #3fb950;
+    }
+
+    .badge-status-delivered {
+      background: #238636;
+    }
+
+    .badge-status-cancelled {
+      background: #da3633;
+    }
+
+    .table {
+      --bs-table-bg: transparent;
+      --bs-table-border-color: #30363d;
+    }
+
+    .table thead th {
+      color: #8b949e;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom-color: #30363d;
+    }
+
+    .btn-primary {
+      background: #238636;
+      border-color: #238636;
+    }
+
+    .btn-primary:hover {
+      background: #2ea043;
+      border-color: #2ea043;
+    }
+
+    .profit-positive {
+      color: #3fb950;
+    }
+
+    .profit-negative {
+      color: #f85149;
+    }
+
+    .logo-text {
+      font-weight: 700;
+      font-size: 18px;
+      color: #58a6ff;
+      letter-spacing: -0.3px;
+    }
+
+    .sidebar-header {
+      padding: 20px 16px 12px;
+      border-bottom: 1px solid #30363d;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #8b949e;
+      padding: 12px 24px 4px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0d1117;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #30363d;
+      border-radius: 3px;
+    }
+
+    .demo-badge {
+      background: #f0883e22;
+      border: 1px solid #f0883e;
+      color: #f0883e;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+  <div class="d-flex">
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column">
+      <div class="sidebar-header">
+        <div class="d-flex align-items-center gap-2">
+          <span style="font-size: 24px">🛒</span>
+          <span class="logo-text">Dropship Auto</span>
+        </div>
+        <div class="mt-1">
+          <div class="d-flex gap-1 flex-wrap mt-1">
+            {% if settings %} {% if settings.shopify_configured %}
+            <span class="demo-badge" style="
+									background: #3fb95022;
+									border-color: #3fb950;
+									color: #3fb950;
+								">Shopify LIVE</span>
+            {% else %}
+            <span class="demo-badge">Shopify DEMO</span>
+            {% endif %} {% if settings.tiktok_configured %}
+            <span class="demo-badge" style="
+									background: #3fb95022;
+									border-color: #3fb950;
+									color: #3fb950;
+								">TikTok LIVE</span>
+            {% else %}
+            <span class="demo-badge" style="
+									background: #ee145422;
+									border-color: #ee1454;
+									color: #ee1454;
+								">TikTok DEMO</span>
+            {% endif %} {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-column">
+        <div class="section-title">Principal</div>
+        <a href="/" class="nav-link {% if page_name == 'dashboard' %}active{% endif %}">
+          <i class="bi bi-speedometer2 me-2"></i>Dashboard
+        </a>
+        <a href="/products" class="nav-link {% if page_name == 'products' %}active{% endif %}">
+          <i class="bi bi-box-seam me-2"></i>Produtos
+        </a>
+        <a href="/orders" class="nav-link {% if page_name == 'orders' %}active{% endif %}">
+          <i class="bi bi-bag-check me-2"></i>Pedidos
+        </a>
+        <a href="/analytics" class="nav-link {% if page_name == 'analytics' %}active{% endif %}">
+          <i class="bi bi-bar-chart-line me-2"></i>Analytics
+        </a>
+
+        <div class="section-title mt-3">Config & Dev</div>
+        <a href="/plano" class="nav-link {% if page_name == 'plano' %}active{% endif %}">
+          <i class="bi bi-journal-check me-2"></i>Plano Semanal
+        </a>
+        <a href="/onboarding" class="nav-link {% if page_name == 'onboarding' %}active{% endif %}">
+          <i class="bi bi-rocket-takeoff me-2"></i>Primeiros Passos
+        </a>
+        <a href="/setup" class="nav-link {% if page_name == 'setup' %}active{% endif %}">
+          <i class="bi bi-gear me-2"></i>Configuracao
+        </a>
+        <a href="/docs" class="nav-link" target="_blank">
+          <i class="bi bi-code-slash me-2"></i>API Docs
+        </a>
+      </nav>
+
+      <div class="mt-auto p-3">
+        <div class="text-muted" style="font-size: 11px">
+          <i class="bi bi-circle-fill text-success me-1" style="font-size: 8px"></i>
+          Scheduler ativo
+        </div>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main-content p-4">{% block content %}{% endblock %}</div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>

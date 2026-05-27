@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Produtos — Dropship Auto{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="mb-0 fw-bold">Produtos</h4>
+    <p class="text-muted mb-0 small">{{ total }} produtos cadastrados</p>
+  </div>
+  <div class="d-flex gap-2">
+    <select class="form-select form-select-sm" onchange="location='?status='+this.value"
+      style="background:#161b22;border-color:#30363d;color:#e6edf3;width:auto">
+      <option value="all" {% if status_filter=='all' %}selected{% endif %}>Todos</option>
+      <option value="active" {% if status_filter=='active' %}selected{% endif %}>Ativos</option>
+      <option value="paused" {% if status_filter=='paused' %}selected{% endif %}>Pausados</option>
+      <option value="removed" {% if status_filter=='removed' %}selected{% endif %}>Removidos</option>
+    </select>
+    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#importModal">
+      <i class="bi bi-plus-lg me-1"></i>Importar
+    </button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Custo</th>
+          <th>Preço Venda</th>
+          <th>Margem</th>
+          <th>Pedidos</th>
+          <th>Status</th>
+          <th>Publicado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if p.image_url %}
+              <img src="{{ p.image_url }}" width="40" height="40" style="border-radius:8px;object-fit:cover">
+              {% else %}
+              <div style="width:40px;height:40px;background:#21262d;border-radius:8px;display:flex;align-items:center;justify-content:center">📦</div>
+              {% endif %}
+              <div>
+                <div class="small fw-semibold text-truncate" style="max-width:220px">{{ p.title }}</div>
+                <div class="text-muted" style="font-size:11px">{{ p.category or '-' }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="small">{{ p.cost_price_brl | brl if p.cost_price_brl else '-' }}</td>
+          <td class="small fw-semibold">{{ p.selling_price | brl if p.selling_price else '-' }}</td>
+          <td class="small">
+            {% if p.selling_price and p.cost_price_brl %}
+              {% set margin = ((p.selling_price - p.cost_price_brl) / p.selling_price * 100) | round(1) %}
+              <span class="{% if margin >= 30 %}profit-positive{% else %}profit-negative{% endif %}">
+                {{ margin }}%
+              </span>
+            {% else %}-{% endif %}
+          </td>
+          <td class="small">{{ p.orders_count }}</td>
+          <td>
+            {% if p.status == 'active' %}
+              <span class="badge" style="background:#3fb950">Ativo</span>
+            {% elif p.status == 'paused' %}
+              <span class="badge" style="background:#d29922">Pausado</span>
+            {% else %}
+              <span class="badge" style="background:#8b949e">{{ p.status }}</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted">
+            {% if p.platform_id %}
+              <i class="bi bi-check-circle text-success"></i>
+            {% else %}
+              <i class="bi bi-x-circle text-danger"></i>
+            {% endif %}
+          </td>
+          <td>
+            {% if p.supplier_url %}
+            <a href="{{ p.supplier_url }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Ver no AliExpress">
+              <i class="bi bi-box-arrow-up-right"></i>
+            </a>
+            {% endif %}
+            <button class="btn btn-sm btn-outline-danger" onclick="removeProduct({{ p.id }})">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center py-5">
+            <div class="text-muted">
+              <div style="font-size:48px">📦</div>
+              <div class="mt-2">Nenhum produto importado ainda.</div>
+              <button class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#importModal">
+                Importar Produtos
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if total_pages > 1 %}
+  <div class="d-flex justify-content-center py-3">
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% for i in range(1, total_pages + 1) %}
+        <li class="page-item {% if i == page %}active{% endif %}">
+          <a class="page-link" href="?page={{ i }}&status={{ status_filter }}"
+            style="background:{% if i == page %}#388bfd{% else %}#161b22{% endif %};border-color:#30363d">{{ i }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Import Modal -->
+<div class="modal fade" id="importModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="background:#161b22;border-color:#30363d">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title">Importar Produtos</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="importForm">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small text-muted">Palavras-chave</label>
+            <textarea class="form-control" name="keywords" rows="3"
+              style="background:#0d1117;border-color:#30363d;color:#e6edf3">bluetooth earphone,smartwatch,phone accessories</textarea>
+            <div class="form-text">Separe por vírgula. Serão buscados produtos bem avaliados (4.5+) no AliExpress.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Máx. por palavra-chave</label>
+            <input type="number" class="form-control" name="max_per_keyword" value="3" min="1" max="10"
+              style="background:#0d1117;border-color:#30363d;color:#e6edf3">
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-cloud-download me-1"></i>Importar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+  <div id="toast" class="toast"><div class="toast-body" id="toastMsg"></div></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showToast(msg, ok = true) {
+  const el = document.getElementById('toastMsg');
+  el.textContent = (ok ? '✅ ' : '❌ ') + msg;
+  el.parentElement.style.background = ok ? '#238636' : '#da3633';
+  bootstrap.Toast.getOrCreateInstance(document.getElementById('toast')).show();
+}
+
+async function removeProduct(id) {
+  if (!confirm('Remover produto da loja?')) return;
+  const r = await fetch('/api/products/' + id, { method: 'DELETE' });
+  const d = await r.json();
+  if (d.status === 'ok') { showToast('Produto removido'); setTimeout(() => location.reload(), 1000); }
+  else showToast('Erro ao remover', false);
+}
+
+document.getElementById('importForm').onsubmit = async function(e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  bootstrap.Modal.getInstance(document.getElementById('importModal')).hide();
+  showToast('Importando... Aguarde.');
+  const r = await fetch('/api/import', { method: 'POST', body: fd });
+  const d = await r.json();
+  showToast(d.message);
+  setTimeout(() => location.reload(), 2000);
+};
+</script>
+{% endblock %}

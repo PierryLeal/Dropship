@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Pedidos — Dropship Auto{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="mb-0 fw-bold">Pedidos</h4>
+    <p class="text-muted mb-0 small">{{ total }} pedidos no total</p>
+  </div>
+  <div class="d-flex gap-2">
+    <select class="form-select form-select-sm" onchange="location='?status='+this.value"
+      style="background:#161b22;border-color:#30363d;color:#e6edf3;width:auto">
+      <option value="all">Todos os status</option>
+      {% for s in order_statuses %}
+      <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s | title }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-sm btn-outline-secondary" onclick="processOrders()">
+      <i class="bi bi-arrow-repeat me-1"></i>Processar Agora
+    </button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Pedido</th>
+          <th>Cliente</th>
+          <th>Produto</th>
+          <th>Venda</th>
+          <th>Custo</th>
+          <th>Lucro</th>
+          <th>Status</th>
+          <th>Rastreio</th>
+          <th>Data</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td class="small font-monospace">#{{ o.platform_order_id[:14] }}</td>
+          <td class="small">{{ o.customer_name or '-' }}</td>
+          <td class="small text-truncate" style="max-width:140px">
+            {% if o.product %}{{ o.product.title[:40] }}{% else %}-{% endif %}
+          </td>
+          <td class="small">{{ o.sale_price | brl if o.sale_price else '-' }}</td>
+          <td class="small text-muted">{{ o.cost_price | brl if o.cost_price else '-' }}</td>
+          <td class="small">
+            {% if o.profit %}
+              <span class="{% if o.profit >= 0 %}profit-positive{% else %}profit-negative{% endif %}">
+                {{ o.profit | brl }}
+              </span>
+            {% else %}-{% endif %}
+          </td>
+          <td>
+            {% set colors = {
+              'pending': '#d29922',
+              'forwarded': '#388bfd',
+              'confirmed': '#58a6ff',
+              'shipped': '#3fb950',
+              'delivered': '#238636',
+              'cancelled': '#f85149',
+              'refunded': '#8b949e'
+            } %}
+            <span class="badge" style="background:{{ colors.get(o.status, '#8b949e') }}">{{ o.status }}</span>
+          </td>
+          <td class="small font-monospace text-muted">
+            {{ o.tracking_code or '-' }}
+          </td>
+          <td class="small text-muted">
+            {% if o.created_at %}{{ o.created_at.strftime('%d/%m %H:%M') }}{% else %}-{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9" class="text-center py-5">
+            <div class="text-muted">
+              <div style="font-size:48px">🛒</div>
+              <div class="mt-2">Nenhum pedido ainda.</div>
+              <div class="mt-1 small">Use o botão "Demo Pedido" no Dashboard para testar o fluxo.</div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if total_pages > 1 %}
+  <div class="d-flex justify-content-center py-3">
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% for i in range(1, total_pages + 1) %}
+        <li class="page-item {% if i == page %}active{% endif %}">
+          <a class="page-link" href="?page={{ i }}&status={{ status_filter }}"
+            style="background:{% if i == page %}#388bfd{% else %}#161b22{% endif %};border-color:#30363d">{{ i }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+  <div id="toast" class="toast"><div class="toast-body" id="toastMsg"></div></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showToast(msg, ok = true) {
+  const el = document.getElementById('toastMsg');
+  el.textContent = (ok ? '✅ ' : '❌ ') + msg;
+  el.parentElement.style.background = ok ? '#238636' : '#da3633';
+  bootstrap.Toast.getOrCreateInstance(document.getElementById('toast')).show();
+}
+
+async function processOrders() {
+  showToast('Processando pedidos...');
+  const r = await fetch('/api/process-orders', { method: 'POST' });
+  const d = await r.json();
+  showToast(d.message);
+  setTimeout(() => location.reload(), 1500);
+}
+</script>
+{% endblock %}

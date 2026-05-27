@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(cd \"c:\\\\Projetos\\\\Dropship\"; \\(Get-Content \"automation\\\\tasks.py\" -Raw\\) -replace '▶ ', '[>] ' -replace '✅ ', '[OK] ' | Set-Content \"automation\\\\tasks.py\" -Encoding utf8)",
+      "Bash(venv\\\\Scripts\\\\pip install *)",
+      "Bash(venv\\\\Scripts\\\\python dropi_dryrun.py)"
+    ]
+  }
+}
